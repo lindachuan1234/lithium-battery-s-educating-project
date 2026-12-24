@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}消息详情{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{% if m.subject %}{{ m.subject }}{% else %}（无主题）{% endif %}</h2>
+  <p class="muted">发件人：{{ m.sender_name }} · 收件人：{{ m.recipient_name }} · {{ m.created_at }}</p>
+  <div class="msg-body">{{ m.body }}</div>
+  <div class="between"><a href="{{ url_for(u.role ~ '_messages') }}">← 返回消息</a>
+  {% if u.id==m.recipient_id %}<a class="button" href="{{ url_for(u.role ~ '_messages',to=m.sender_id) }}">回复消息</a>{% endif %}</div>
+</div>
+{% endblock %}

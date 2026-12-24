@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "ui.html" import password %}
+{% block title %}注册{% endblock %}
+{% block content %}
+<div class="account register">
+  <h1>创建账号</h1>
+  {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" id="register">
+    {{ csrf() }}
+    {% set f=request.form %}
+    <div class="roles">
+    {% for role,name in [('student','学生'),('teacher','老师')] %}
+      <label><input type="radio" name="role" value="{{ role }}" {% if f.get('role','student')==role %}checked{% endif %}>{{ name }}</label>
+    {% endfor %}
+    </div>
+    <div class="pair">
+      <label>姓名<input name="name" placeholder="真实姓名" value="{{ f.get('name','') }}" maxlength="50" required autocomplete="name"></label>
+      <label>用户名<input name="username" placeholder="用于登录" value="{{ f.get('username','') }}" maxlength="64" required autocomplete="username"></label>
+    </div>
+    <label>邮箱（选填）<input type="email" name="email" placeholder="请输入邮箱" value="{{ f.get('email','') }}" maxlength="254" autocomplete="email"></label>
+    {{ password(true) }}
+    <label id="invite">班级邀请码<input name="invite_code" value="{{ f.get('invite_code','') }}" placeholder="老师提供的 8 位邀请码" maxlength="8"></label>
+    <button class="primary" type="submit" data-loading="创建中…">注册 {{ icon('arrow') }}</button>
+  </form>
+  <p class="switch">已有账号？ <a href="{{ url_for('login') }}">返回登录</a></p>
+</div>
+{% endblock %}

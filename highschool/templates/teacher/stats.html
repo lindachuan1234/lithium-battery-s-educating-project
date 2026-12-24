@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "ui.html" import analysis %}
+{% block title %}学情分析{% endblock %}
+{% block content %}
+{% if a %}
+<div class="kp-layout">
+  <aside class="card toc">
+    <h3>{{ icon('book') }} 作业目录</h3>
+    {% for chapter,items in toc.items() %}
+    <details {% if a.id in items|map(attribute='id') %}open{% endif %}>
+      <summary>{{ chapter }}</summary>
+      {% for item in items %}<a class="kp {{ 'active' if a.id==item.id }}" href="?aid={{ item.id }}#report">{{ item.cname }} · {{ item.title }}</a>{% endfor %}
+    </details>
+    {% endfor %}
+  </aside>
+  <section class="card kp-content" id="report">
+    <div class="kp-title"><p>学情分析　/　{{ a.cname }}</p><h2>{{ a.title }}</h2></div>
+    <div class="between"><h3>知识点表现</h3><a href="{{ url_for('teacher_homework_detail',aid=a.id) }}">查看作答 →</a></div>
+    <table>
+      <tr><th>知识点</th><th>提交</th><th>已批改</th><th>正确率</th></tr>
+      {% for p in points %}
+      <tr><td>{{ p.name }}</td><td>{{ p.submitted }}</td><td>{{ p.graded }}</td><td>{{ p.rate ~ '%' if p.rate is not none else '—' }}</td></tr>
+      {% endfor %}
+    </table>
+    <h3>易错题目</h3>
+    {% for q in questions if q.rate is not none and q.rate <= 50 %}
+      <div class="qbox"><p>{{ q.content }}</p><span class="badge red">正确率 {{ q.rate }}%</span></div>
+    {% else %}<p class="muted">暂无正确率不高于 50% 的已批改题目。</p>{% endfor %}
+    <details><summary>全部题目 · {{ questions|length }} 题</summary>
+      {% for q in questions %}<div class="qbox">{{ loop.index }}. {{ q.content }} <span class="badge blue">{{ q.rate ~ '%' if q.rate is not none else '暂无批改' }}</span></div>{% endfor %}
+    </details>
+  </section>
+  {{ analysis(rates,a.id,'本班章节正确率') }}
+</div>
+{% else %}
+<section class="card welcome">
+  <div><h2>{{ u.name }}老师，你好！</h2>
+    <p>{{ '发布作业后，在这里查看知识点正确率和易错题。' if classes else '创建班级，邀请学生加入后即可发布作业。' }}</p>
+    <a class="button" href="{{ url_for('teacher_homework' if classes else 'teacher_classes_view') }}">{{ icon('plus') }} {{ '布置作业' if classes else '创建班级' }}</a>
+  </div>
+  <img src="{{ url_for('static',filename='geometry.svg') }}" alt="">
+</section>
+<div class="grid">
+  {% for symbol,title,body,endpoint in [('book','题目库','查找题目，或通过拍照和手动录入补充题库。','teacher_questions'),('chart','视频自学','查看各班学生的观看进度与完成情况。','teacher_video_stats'),('mail','师生消息','查看收件箱，回复学生的学习问题。','teacher_messages')] %}
+  <section class="card"><h3>{{ icon(symbol) }} {{ title }}</h3><p class="muted">{{ body }}</p><a href="{{ url_for(endpoint) }}">前往查看 →</a></section>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}视频资料{% endblock %}
+{% block content %}
+<h2>视频资料</h2>
+<p class="muted">自动保存播放进度，达到 90% 后标记为已看。</p>
+<section class="grid">
+{% for v in videos %}
+  <article class="card video-card">
+    <div class="between"><h3>{{ v.title }}</h3><span data-watched class="badge {{ 'green' if v.status=='watched' else 'gray' }}">{{ '已看' if v.status=='watched' else '未看' }}</span></div>
+    <p class="muted">{{ v.grade_semester }} · {{ v.kp_name or '未分类' }}</p>
+    <p>{{ v.description or '' }}</p>
+    {% if v.exists %}
+      <video controls preload="metadata" data-progress="{{ v.progress }}" data-url="{{ url_for('video_progress',vid=v.id) }}" src="{{ url_for('serve_video',filename=v.filename) }}"></video>
+      <div class="progress-row"><div class="bar-wrap"><div class="bar" style="width:{{ v.progress }}%"></div></div><span data-percent>{{ v.progress }}%</span></div>
+      <small role="status"></small>
+    {% elif v.url and v.url.startswith(('https://','http://')) %}<a href="{{ v.url }}" target="_blank" rel="noopener">打开视频 →</a>
+    {% else %}
+      <span class="badge gray">视频暂未上线</span>
+      <details><summary>文件说明</summary><p class="muted">请联系管理员将 {{ v.filename or '对应视频' }} 放入 videos 文件夹。</p></details>
+    {% endif %}
+  </article>
+{% else %}<p class="muted">暂无视频资料。</p>{% endfor %}
+</section>
+{% endblock %}

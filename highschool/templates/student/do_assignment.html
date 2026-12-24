@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}完成作业{% endblock %}
+{% block content %}
+{% set overdue = a.due_at|is_overdue %}
+<div class="card">
+  <h2>{{ a.title }}</h2>
+  <p class="muted">{{ a.cname }} · {{ a.grade_semester }} · 截止时间：{{ (a.due_at or '未设置')|replace('T',' ') }}</p>
+  {% if a.description %}<p>{{ a.description }}</p>{% endif %}
+  {% if overdue %}
+  <div class="alert">已过截止时间，无法作答或修改。</div>
+  {% endif %}
+  <form method="post" id="submission" action="{{ url_for('student_submit_assignment', aid=a.id) }}" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    {% for q in questions %}
+    {% set value = request.form.get('answer_' ~ q.id, (q.sub.text_answer or '') if q.sub else '') %}
+    <div class="qbox">
+      <div class="stem">{{ loop.index }}. {{ q.content }}
+        <span class="badge gray">{{ question_types.get(q.type,'其他') }}</span>
+      </div>
+      {% if q.type == 'choice' %}
+        {% for opt in q.options %}
+        <label class="opt"><input type="radio" name="answer_{{ q.id }}" value="{{ opt[0] }}" {% if value == opt[0] %}checked{% endif %} {% if overdue %}disabled{% endif %}> {{ opt }}</label>
+        {% endfor %}
+      {% elif q.type == 'fill' %}
+        <input type="text" name="answer_{{ q.id }}" value="{{ value }}" maxlength="10000" placeholder="填写答案" {% if overdue %}disabled{% endif %}>
+      {% else %}
+        <textarea name="answer_{{ q.id }}" maxlength="10000" rows="4" placeholder="写出你的解答过程" {% if overdue %}disabled{% endif %}>{{ value }}</textarea>
+        <p class="muted">支持多张照片，本次提交总计不超过 8 MB。新照片将替换本题原有照片。</p>
+        <input type="file" name="photo_{{ q.id }}" aria-label="作答照片" accept=".jpg,.jpeg,.png,.gif,.webp" multiple {% if overdue %}disabled{% endif %}>
+        {% if q.sub and q.sub.photo_path %}
+          {% for fn in q.sub.photo_path|photos %}
+          <img class="photo-thumb" src="{{ url_for('media', filename=fn) }}" alt="已上传">
+          {% endfor %}
+        {% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% if overdue %}
+    <p class="muted">已截止，不能提交。</p>
+    {% else %}
+    <p class="muted">可以分次提交，空白题保留原作答。已修改的题目需要重新批改。</p>
+    <button type="submit" data-loading="提交中…">提交作业</button>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

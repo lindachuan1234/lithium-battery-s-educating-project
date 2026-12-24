@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "teacher/_bank.html" import picker %}
+{% block title %}作业{% endblock %}
+{% block content %}
+<div class="between"><h2>作业管理</h2><a href="#published">查看已发布作业 ↓</a></div>
+<section class="card">
+  <details {% if papers %}open{% endif %}>
+    <summary>导入套卷</summary>
+    <p class="muted">支持文字版 DOCX、PDF 或单张照片。单次提交不超过 8 MB，解析后可在下方选题。</p>
+    <form method="post" class="row" action="{{ url_for('teacher_paper_upload') }}" enctype="multipart/form-data">
+      {{ csrf() }}
+      <input name="title" maxlength="150" aria-label="套卷标题" placeholder="套卷标题（默认为文件名）">
+      <input type="file" required name="file" aria-label="套卷文件" accept=".docx,.pdf,.jpg,.jpeg,.png,.gif,.webp">
+      <button type="submit" data-loading="上传中…">上传并解析</button>
+    </form>
+    {% for p in papers %}
+      <div class="question between">
+        <strong>{{ p.title }}</strong>
+        {% if p.status=='analyzing' %}<span class="loading" data-processing> 正在解析…</span>
+        {% elif p.status=='error' %}<span class="badge red">解析失败</span><span>{{ p.error }}</span>
+        {% else %}<span class="badge green">已解析 {{ p.questions|length }} 题</span>{% endif %}
+        <form method="post" action="{{ url_for('teacher_paper_delete',pid=p.id) }}" data-confirm="确定删除这份套卷和其中的题目？">
+          {{ csrf() }}<button type="submit" class="danger">删除</button>
+        </form>
+      </div>
+    {% endfor %}
+  </details>
+</section>
+<section class="card">
+  <h3>布置作业</h3>
+  {% if not classes %}<p>请先<a href="{{ url_for('teacher_classes_view') }}">创建班级</a>，再发布作业。</p>{% endif %}
+  {% set f=request.form %}
+  <form method="post" id="publish">
+    {{ csrf() }}
+    <div class="row">
+      <label class="grow">班级<select name="class_id" required>
+        <option value="">选择班级</option>
+        {% for c in classes %}<option value="{{ c.id }}" {% if f.get('class_id')|int==c.id %}selected{% endif %}>{{ c.grade_semester }} · {{ c.name }}</option>{% endfor %}
+      </select></label>
+      <label class="grow">作业标题<input name="title" value="{{ f.get('title','') }}" maxlength="150" placeholder="例如：集合基础练习" required></label>
+      <label class="grow">截止时间（选填）<input type="datetime-local" name="due_at" value="{{ f.get('due_at','') }}"></label>
+    </div>
+    <label>作业说明（选填）<input name="description" maxlength="2000" value="{{ f.get('description','') }}"></label>
+    {{ picker(chapters,papers,true) }}
+    <button type="submit" {% if not classes %}disabled{% endif %} data-loading="发布中…">发布作业</button>
+  </form>
+</section>
+<section class="card" id="published">
+  <div class="between"><h3>已发布作业</h3>
+    <form method="get" class="row" action="#published">
+      <input name="q" type="search" aria-label="按标题搜索" placeholder="按标题搜索" value="{{ q }}">
+      <button type="submit" class="secondary">搜索</button>
+      {% if q %}<a href="{{ url_for('teacher_homework',_anchor='published') }}">清除</a>{% endif %}
+    </form>
+  </div>
+  {% for a in assignments %}
+    <div class="qbox">
+      <div class="between">
+        <a href="{{ url_for('teacher_homework_detail',aid=a.id) }}">{{ a.title }}</a>
+        <span class="muted">{{ a.cname }} · {{ a.nq }} 题</span>
+      </div>
+      <form method="post" class="row" action="{{ url_for('teacher_homework_extend',aid=a.id) }}">
+        {{ csrf() }}
+        <label class="grow">截止时间（清空则不限时）<input name="due_at" type="datetime-local" value="{{ a.due_at or '' }}"></label>
+        {% if a.due_at|is_overdue %}<span class="badge red">已截止</span>{% endif %}
+        <button type="submit" class="secondary">保存修改</button>
+      </form>
+    </div>
+  {% else %}<p class="muted">{{ '没有匹配的作业。' if q else '暂无已发布作业。' }}</p>{% endfor %}
+</section>
+{% endblock %}

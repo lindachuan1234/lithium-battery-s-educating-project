@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}消息{% endblock %}
+{% block content %}
+{% set f=request.form %}
+{% set target='学生' if u.role=='teacher' else '老师' %}
+<div class="two-col">
+  <section class="card">
+    <h3>{{ icon('mail') }} 发消息给{{ target }}</h3>
+    {% if error %}<div role="alert" class="alert">{{ error }}</div>{% endif %}
+    {% if contacts %}
+    <form method="post">
+      {{ csrf() }}
+      <label>收件人<select name="recipient_id" required>
+        <option value="">选择{{ target }}</option>
+        {% for c in contacts %}<option value="{{ c.id }}" {% if f.get('recipient_id',request.args.get('to'))|int==c.id %}selected{% endif %}>{{ c.name }}{% if c.classes %}（{{ c.classes }}）{% endif %}</option>{% endfor %}
+      </select></label>
+      <label>主题（选填）<input name="subject" maxlength="100" value="{{ f.get('subject','') }}"></label>
+      <label>正文<textarea name="body" required maxlength="5000" rows="6">{{ f.get('body','') }}</textarea></label>
+      <button type="submit" data-loading="发送中…">发送消息</button>
+    </form>
+    {% else %}<p class="muted">暂时没有可联系的{{ target }}。</p><a href="{{ url_for('teacher_classes_view' if u.role=='teacher' else 'join_class') }}">查看班级 →</a>{% endif %}
+  </section>
+  <div>
+    {% for label,rows in [('收件箱',inbox),('已发送',sent)] %}
+    {% set incoming=loop.first %}
+    <section class="card">
+      <h3>{{ label }} · {{ rows|length }}</h3>
+      {% if rows %}
+      <table><tr><th>{{ '发件人' if incoming else '收件人' }}</th><th>主题</th><th>时间</th></tr>
+      {% for m in rows %}
+        <tr class="row-link {{ 'unread' if incoming and not m.read_at }}">
+          <td>{{ m.sender_name if incoming else m.recipient_name }}</td>
+          <td><a href="{{ url_for('message_detail',mid=m.id) }}">{{ m.subject or '（无主题）' }}</a></td>
+          <td>{{ m.created_at }}</td>
+        </tr>
+      {% endfor %}
+      </table>
+      {% else %}<p class="muted">暂无消息。</p>{% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

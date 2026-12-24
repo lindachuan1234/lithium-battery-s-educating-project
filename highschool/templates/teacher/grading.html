@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}批改{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>作业批改</h2>
+  {% if rows %}
+  <table>
+    <tr><th>标题</th><th>班级</th><th>题目数</th><th>提交题次</th><th>批改题次</th><th></th></tr>
+    {% for a in rows %}
+    <tr>
+      <td><a href="{{ url_for('teacher_homework_detail', aid=a.id) }}">{{ a.title }}</a></td>
+      <td>{{ a.cname }}</td>
+      <td>{{ a.nq }}</td>
+      <td>{{ a.n_sub }}</td>
+      <td>{{ a.n_graded }}</td>
+      <td><a href="{{ url_for('teacher_homework_detail', aid=a.id) }}">进入批改</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">还没有作业。</p>{% endif %}
+</div>
+{% endblock %}

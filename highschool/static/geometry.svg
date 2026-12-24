@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 400" fill="none">
+  <defs>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .43 -1 .43 270 240)">
+      <path d="M0 42V0H42" stroke="#887ee0" stroke-width="1.2" opacity=".57"/>
+    </pattern>
+    <linearGradient id="fade" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/></linearGradient>
+    <mask id="floor"><path fill="url(#fade)" d="M0 100h550v300H0z"/></mask>
+    <linearGradient id="left" x2=".7" y2="1"><stop stop-color="#bbb4ff"/><stop offset=".6" stop-color="#8d7df5"/><stop offset="1" stop-color="#7863f3"/></linearGradient>
+    <linearGradient id="right" x2=".5" y2="1"><stop stop-color="#5a42df"/><stop offset="1" stop-color="#8973ff"/></linearGradient>
+    <linearGradient id="top" x2=".45" y2=".95"><stop stop-color="#faf6ff"/><stop offset="1" stop-color="#baaaff"/></linearGradient>
+    <radialGradient id="ball" cx=".27" cy=".2" r=".86"><stop stop-color="#fff7c0"/><stop offset=".4" stop-color="#ffdb75"/><stop offset=".8" stop-color="#ffa444"/><stop offset="1" stop-color="#fa8950"/></radialGradient>
+    <linearGradient id="cone" x1="0" y1=".2" x2="1" y2=".45"><stop stop-color="#72cec9"/><stop offset=".32" stop-color="#b1fff0"/><stop offset=".7" stop-color="#5bd8c8"/><stop offset="1" stop-color="#38afa9"/></linearGradient>
+    <radialGradient id="pearl" cx=".25" cy=".2" r=".8"><stop stop-color="#fff"/><stop offset="1" stop-color="#9281ff"/></radialGradient>
+    <filter id="blur" x="-70%" y="-150%" width="240%" height="400%"><feGaussianBlur stdDeviation="11"/></filter>
+    <path id="star" d="M0 -15Q2 -2 13 0Q2 2 0 15Q-2 2 -13 0Q-2 -2 0 -15"/>
+  </defs>
+  <path fill="url(#grid)" mask="url(#floor)" d="M0 100h550v300H0z"/>
+  <g stroke="#8373df" stroke-width="1.3">
+    <path stroke-dasharray="5 6" d="M-20 279Q108 314 215 89T580 150M286 29v321M60 185 479 365M464 130l-366 211"/>
+    <path opacity=".8" d="M-20 343Q108 376 211 198T460 47m-13-9 13 9-13 6"/>
+    <ellipse cx="281" cy="204" rx="240" ry="72" transform="rotate(-17 281 204)"/>
+  </g>
+  <g filter="url(#blur)" fill="#6554ce" opacity=".35">
+    <path d="m123 299 127-46 131 51-135 54z"/><ellipse cx="113" cy="307" rx="59" ry="11"/><ellipse cx="405" cy="311" rx="75" ry="13"/>
+  </g>
+  <g stroke-width="1.5" stroke-linejoin="round">
+    <path fill="url(#left)" stroke="#ac9fff" d="m145 151 116 51v130l-116-53z"/>
+    <path fill="url(#right)" stroke="#7f6aed" d="m261 202 118-53v130l-118 53z"/>
+    <path fill="url(#top)" stroke="#e6e2ff" d="m145 151 118-53 116 51-118 53z"/>
+    <path stroke="#eeeaff" d="m145 151 116 51 118-53m-118 53v130"/>
+    <path stroke="#eeeaff" stroke-width="1" opacity=".6" stroke-dasharray="4 4" d="M263 98v129l116 52m-116-52-118 52"/>
+  </g>
+  <ellipse cx="265" cy="151" rx="60" ry="12" fill="#7652ab" opacity=".43" filter="url(#blur)"/>
+  <circle cx="265" cy="86" r="70" fill="url(#ball)"/>
+  <path d="M197 75a70 70 0 0 1 76-58" stroke="#fff9da" stroke-width="2"/>
+  <path d="M357 276 420 94q2-5 4 0l61 182c10 43-139 43-128 0Z" fill="url(#cone)"/>
+  <path d="M357 276c6-28 120-28 128 0M422 97v185l63-6" stroke="#338b93" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="4 5"/>
+  <path d="M357 276 420 94" stroke="#eefffc" stroke-width="2"/>
+  <path d="M51 274c15 48 184 10 252-1s205-80 209-120" stroke="white" stroke-width="2.3"/>
+  <circle cx="112" cy="256" r="36" fill="url(#pearl)"/>
+  <circle cx="482" cy="194" r="9" fill="url(#ball)"/>
+  <circle cx="157" cy="110" r="7" fill="#7960ed"/>
+  <circle cx="352" cy="35" r="4" fill="#7661e8"/>
+  <circle cx="316" cy="352" r="6" fill="#ffab59"/>
+  <use href="#star" x="154" y="36" fill="#f9a831"/>
+  <use href="#star" x="380" y="91" fill="white"/>
+  <use href="#star" x="67" y="212" fill="white"/>
+  <use href="#star" x="373" y="338" fill="#7765ed"/>
+  <g fill="#6455ca" font-family="Georgia,serif" font-style="italic">
+    <text font-size="30" transform="translate(48 122) rotate(-14)">ƒ(x)</text>
+    <text font-size="27" transform="translate(399 28) rotate(10)">x² + y²</text>
+    <text font-size="39" transform="translate(105 374) rotate(-10)">π</text>
+  </g>
+</svg>

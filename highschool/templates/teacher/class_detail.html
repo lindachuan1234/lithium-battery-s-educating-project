@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}班级详情{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ c.grade_semester }} · {{ c.name }}</h2>
+  <p>班级邀请码：<code>{{ c.invite_code }}</code>（发给学生，学生注册时填写即可加入本班）</p>
+  <h3>学生名单（{{ students|length }} 人）</h3>
+  {% if students %}
+  <table>
+    <tr><th>姓名</th><th>用户名</th><th>邮箱</th><th>加入时间</th><th></th></tr>
+    {% for s in students %}
+    <tr>
+      <td>{{ s.name }}</td><td>{{ s.username }}</td><td>{{ s.email or '—' }}</td><td>{{ s.joined_at }}</td>
+      <td>
+        <form method="post" action="{{ url_for('teacher_remove_student', cid=c.id) }}" data-confirm="确认移出该学生？">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="student_id" value="{{ s.id }}">
+          <button class="danger" type="submit">移出</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">还没有学生加入。</p>{% endif %}
+</div>
+{% endblock %}

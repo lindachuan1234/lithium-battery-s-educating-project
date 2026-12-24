@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "teacher/_bank.html" import picker,editor %}
+{% block title %}题目库{% endblock %}
+{% block content %}
+<h2>题目库</h2>
+<section class="card">
+  <details {% if request.method=='POST' %}open{% endif %}>
+    <summary>手动添加题目</summary>
+    {{ editor(kps,request.form) }}
+  </details>
+  <details>
+    <summary>拍照录入</summary>
+    <p class="muted">上传同一道题的照片，识别后请核对答案再入库。本次提交合计不超过 8 MB。</p>
+    <form method="post" class="row" enctype="multipart/form-data" action="{{ url_for('teacher_question_photo') }}">
+      {{ csrf() }}
+      <input type="file" name="photos" aria-label="题目照片" accept=".jpg,.jpeg,.png,.gif,.webp" multiple required>
+      <button type="submit" data-loading="上传中…">上传识别</button>
+    </form>
+  </details>
+</section>
+{% if pending %}
+<section class="card">
+  <h3>待确认题目 · {{ pending|length }}</h3>
+  {% for p in pending %}
+  <article class="qbox">
+    <div class="between">
+      {% if p.status=='analyzing' %}<span class="loading" data-processing> 正在识别…</span>
+      {% elif p.status=='error' %}<span class="badge red">识别失败</span>
+      {% else %}<span class="badge blue">请核对题目</span>{% endif %}
+      <form action="{{ url_for('teacher_question_pending_delete',pid=p.id) }}" method="post" data-confirm="确定移除此条录入记录？">
+        {{ csrf() }}<button type="submit" class="danger">删除</button>
+      </form>
+    </div>
+    {% if p.error %}<p class="alert">{{ p.error }}</p>{% endif %}
+    {% for fn in p.photo_path|photos %}<img class="photo-thumb" src="{{ url_for('media',filename=fn) }}" alt="题目照片">{% endfor %}
+    {% if p.status=='pending' %}
+      <details><summary>识别原文</summary><p class="kp-text">{{ p.ocr_text }}</p></details>
+      {{ editor(kps,p,p.id) }}
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+<section class="card">{{ picker(chapters) }}</section>
+{% endblock %}

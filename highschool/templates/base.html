@@ -1,0 +1,62 @@
+{% from "ui.html" import icon, brand, csrf %}
+{% set u = current_user() %}
+{% set auth = request.endpoint in ('login','register') and not status %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}学习平台{% endblock %} · 高中数学</title>
+  <link rel="icon" href="{{ url_for('static',filename='mark.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+  {% if auth %}<link rel="stylesheet" href="{{ url_for('static',filename='css/auth.css') }}">{% endif %}
+</head>
+<body class="{{ 'auth' if auth }}">
+{% if auth %}
+  <div class="auth-shell">
+    <aside class="cover">
+      {{ brand() }}
+      <div class="slogan">探索数学的<br><span>无限可能</span></div>
+      <img class="geometry" src="{{ url_for('static',filename='geometry.svg') }}" alt="">
+    </aside>
+{% else %}
+  <header><div class="topbar">
+    {{ brand() }}
+    {% if u %}
+    {% set links = [('student_dashboard','知识首页'),('student_videos','视频资料'),('student_assignments','我的作业'),('join_class','我的班级'),('student_messages','消息')] if u.role=='student' else
+      [('teacher_stats','学情分析'),('teacher_classes_view','班级管理'),('teacher_questions','题目库'),('teacher_homework','作业'),('teacher_grading','批改'),('teacher_video_stats','视频自学'),('teacher_messages','消息')] %}
+    {% set active = {'student_do_assignment':'student_assignments','student_assignment_result':'student_assignments','teacher_class_detail':'teacher_classes_view','teacher_grade':'teacher_grading','teacher_homework_detail':'teacher_grading','message_detail':u.role ~ '_messages'}.get(request.endpoint,request.endpoint) %}
+    <nav aria-label="主导航">
+      {% for endpoint, label in links %}
+      <a href="{{ url_for(endpoint) }}" {% if active==endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="profile"><span class="avatar">{{ u.name[:1] }}</span><span>{{ u.name }}<small>{{ '学生' if u.role=='student' else '老师' }}</small></span>
+      <a href="{{ url_for('logout') }}" title="退出登录" aria-label="退出登录">{{ icon('exit') }}</a></div>
+    {% endif %}
+  </div></header>
+{% endif %}
+<main class="{{ 'auth-main' if auth else 'container' }}">
+  {% for category,message in get_flashed_messages(with_categories=true) %}
+  <div class="alert {{ 'success' if category != 'error' }}" role="status">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% if auth %}</div>{% elif u %}
+  <div id="chat-widget">
+    <section id="chat-panel" hidden aria-label="AI 学伴">
+      <div id="chat-header">{{ icon('spark') }} AI 学伴<button id="chat-close" type="button" aria-label="关闭对话">{{ icon('close') }}</button></div>
+      <div id="chat-list" role="log"></div>
+      <form id="chat-form">
+        <input id="chat-input" aria-label="数学问题" required maxlength="4000" placeholder="问我一道数学题…" autocomplete="off">
+        <button type="submit">发送</button>
+      </form>
+    </section>
+    <button type="button" id="chat-fab" aria-expanded="false" aria-controls="chat-panel">{{ icon('spark') }} AI 学伴</button>
+  </div>
+{% endif %}
+<script src="{{ url_for('static',filename='js/app.js') }}"></script>
+{% if u and not auth %}<script src="{{ url_for('static',filename='js/study.js') }}"></script>{% endif %}
+</body>
+</html>

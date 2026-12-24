@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "ui.html" import analysis %}
+{% block title %}知识首页{% endblock %}
+{% block content %}
+<div class="kp-layout">
+  <aside class="card toc">
+    <h3>{{ icon('book') }} 知识目录</h3>
+    {% for semester in grade_semesters %}
+    <details {% if point and semester==point.grade_semester %}open{% endif %}>
+      <summary>{{ semester }}</summary>
+      {% for chapter, items in toc.get(semester,{}).items() %}
+      <details {% if point and chapter==point.chapter and semester==point.grade_semester %}open{% endif %}>
+        <summary>{{ chapter }}</summary>
+        {% for kp in items %}
+        <a class="kp {{ 'active' if point.id==kp.id }}" href="?kp={{ kp.id }}#lesson">{{ kp.name }}</a>
+        {% endfor %}
+      </details>
+      {% else %}<p class="muted">暂无内容。</p>{% endfor %}
+    </details>
+    {% endfor %}
+  </aside>
+  {% if point %}
+  <article class="card kp-content" id="lesson">
+    <div class="kp-title"><p>{{ point.grade_semester }}　/　{{ point.chapter }}</p><h2>{{ point.name }}</h2></div>
+    {% for label,text in [('定义',point.definition or point.description),('掌握要点',point.key_points),('例题',point.example),('解答',point.example_answer)] %}
+    <section class="kp-section"><h3>{{ label }}</h3><div class="kp-text">{{ text or '内容待补充。' }}</div></section>
+    {% endfor %}
+  </article>
+  {{ analysis(rates,point.id,'章节掌握度') }}
+  {% else %}<div class="card">暂无知识点。</div>{% endif %}
+</div>
+{% endblock %}

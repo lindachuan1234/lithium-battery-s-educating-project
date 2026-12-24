@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}班级管理{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>班级管理</h2>
+  <form method="post" class="row">
+    {{ csrf() }}
+    <select name="grade_semester" aria-label="学期" required>
+      {% for semester in grade_semesters %}<option {% if request.form.get('grade_semester')==semester %}selected{% endif %}>{{ semester }}</option>{% endfor %}
+    </select>
+    <input name="name" aria-label="班级名称" placeholder="班级名称，例如 1 班" maxlength="50" required>
+    <button type="submit">{{ icon('plus') }} 创建班级</button>
+  </form>
+</section>
+<section class="card">
+  <h3>我的班级 · {{ classes|length }}</h3>
+  <div class="grid">
+  {% for cls in classes %}
+    <article class="pill">
+      <strong>{{ cls.name }}</strong> <span class="badge blue">{{ cls.grade_semester }}</span>
+      <p class="muted">学生 {{ cls.students }} 人　·　作业 {{ cls.assignments }} 份</p>
+      <p>邀请码 <code>{{ cls.invite_code }}</code> <button type="button" class="secondary" aria-label="复制邀请码" data-copy="{{ cls.invite_code }}">{{ icon('copy') }}</button></p>
+      <a href="{{ url_for('teacher_class_detail',cid=cls.id) }}">查看学生 →</a>
+    </article>
+  {% else %}<p class="muted">还没有班级，请在上方创建。创建后即可复制邀请码。</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}我的作业{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>我的作业</h2>
+  {% if assignments %}
+  <table>
+    <tr><th>标题</th><th>班级</th><th>学期</th><th>截止时间</th><th>状态</th><th></th></tr>
+    {% for a in assignments %}
+    <tr>
+      <td>{{ a.title }}</td><td>{{ a.cname }}</td><td>{{ a.grade_semester }}</td>
+      <td>{{ (a.due_at or '—')|replace('T',' ') }}</td>
+      <td>
+        {% if a.due_at|is_overdue %}<span class="badge red">已截止</span>
+        {% elif a.submitted and a.submitted < a.total %}<span class="badge blue">已答 {{ a.submitted }}/{{ a.total }}</span>
+        {% elif a.submitted %}<span class="badge green">已提交</span>
+        {% else %}<span class="badge gray">未提交</span>{% endif %}
+      </td>
+      <td>
+        {% if a.submitted %}
+          <a href="{{ url_for('student_assignment_result', aid=a.id) }}">查看结果</a>
+          {% if not a.due_at|is_overdue %} · <a href="{{ url_for('student_do_assignment', aid=a.id) }}">修改</a>{% endif %}
+        {% elif a.due_at|is_overdue %}
+          <a href="{{ url_for('student_assignment_result', aid=a.id) }}">查看</a>
+        {% else %}
+          <a href="{{ url_for('student_do_assignment', aid=a.id) }}">去做作业</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">暂无作业。</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}视频自学情况{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>视频自学情况</h2>
+  <p class="muted">视频总数：{{ total_videos }} 个。按<b>真实播放进度</b>统计（单个视频看到 90% 计为「已看」）。</p>
+  {% if rows %}
+  <table>
+    <tr><th>班级</th><th>学期</th><th>学生</th><th>已看</th><th>平均进度</th><th></th></tr>
+    {% for r in rows %}
+      {% set avg = (r.total_progress / total_videos) if total_videos else 0 %}
+      <tr>
+        <td>{{ r.cname }}</td>
+        <td>{{ r.grade_semester }}</td>
+        <td>{{ r.student_name }}</td>
+        <td>{{ r.watched }}/{{ total_videos }}</td>
+        <td>{{ '%0.0f' % avg }}%</td>
+        <td><div class="bar-wrap"><div class="bar {% if avg >= 80 %}good{% elif avg >= 40 %}mid{% else %}bad{% endif %}" style="width:{{ avg }}%"></div></div></td>
+      </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">你的班级还没有学生。</p>{% endif %}
+</div>
+{% endblock %}

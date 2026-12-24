@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}操作提示{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h2>操作未完成 · {{ status }}</h2>
+  <p role="alert">{{ message }}</p>
+  <div class="row"><button type="button" data-back>返回上一页</button><a href="{{ url_for('index') }}">回到首页</a></div>
+</section>
+{% endblock %}

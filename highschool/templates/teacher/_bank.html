@@ -1,0 +1,57 @@
+{% from "ui.html" import csrf,icon %}
+{% macro picker(chapters,papers=[],selectable=false) %}
+<div data-bank>
+  <div class="panel-head">
+    <h3>{{ '选择题目' if selectable else '浏览题库' }} {% if selectable %}<span class="badge blue" data-count aria-live="polite"></span>{% endif %}</h3>
+    <label>检索 <input type="search" placeholder="题干或知识点" data-filter></label>
+  </div>
+  <div class="picker">
+    {% for p in papers if p.status=='ready' %}{{ group('套卷 · ' ~ p.title,p.questions,selectable) }}{% endfor %}
+    {% for chapter,questions in chapters.items() %}{{ group(chapter,questions,selectable) }}{% endfor %}
+    <p class="muted" data-no-matches hidden>没有匹配的题目，请更换关键词。</p>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro group(name,questions,selectable) %}
+<details>
+  <summary>{{ name }}（{{ questions|length }}）</summary>
+  {% for q in questions %}
+  <div class="question">
+    {% if selectable %}<label class="check"><input type="checkbox" aria-label="选择题目 {{ q.id }}" name="question_ids" value="{{ q.id }}" {% if q.id|string in request.form.getlist('question_ids') %}checked{% endif %}></label>{% endif %}
+    <button type="button" class="preview"><span>{{ q.kp_name or '未分类' }} · {{ question_types.get(q.type,'其他') }}</span>{{ q.content|truncate(100,true) }}</button>
+    <template>
+      <p class="stem">{{ q.content }}</p>
+      {% for opt in q.options %}<p class="option">{{ opt }}</p>{% endfor %}
+      <p>答案：{{ q.correct_option or q.standard_answer or '暂无' }}</p>
+      {% if q.explanation %}<p class="kp-text">解析：{{ q.explanation }}</p>{% endif %}
+    </template>
+  </div>
+  {% endfor %}
+</details>
+{% endmacro %}
+
+{% macro editor(kps, fields, pid=none) %}
+<form method="post" data-editor action="{{ url_for('teacher_question_confirm',pid=pid) if pid else url_for('teacher_questions') }}">
+  {{ csrf() }}
+  <div class="pair">
+    <label>知识点
+      <select name="knowledge_point_id" required>
+        <option value="">选择知识点</option>
+        {% for k in kps %}<option value="{{ k.id }}" {% if fields.get('knowledge_point_id')|int==k.id %}selected{% endif %}>{{ k.grade_semester }} · {{ k.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>题型<select name="type" required>
+      {% for value,name in question_types.items() %}<option value="{{ value }}" {% if fields.get('type')==value %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select></label>
+  </div>
+  <label>题干<textarea name="content" maxlength="10000" rows="3" required>{{ fields.get('content') or '' }}</textarea></label>
+  <div data-choice>
+    <label>选项（每行一项，按 A、B、C 的顺序排列）<textarea name="options_text" maxlength="10000" rows="4">{{ fields.get('options_text') or '' }}</textarea></label>
+    <label>正确选项<input name="correct_option" maxlength="1" pattern="[A-Za-z]" placeholder="例如 A" value="{{ fields.get('correct_option') or '' }}"></label>
+  </div>
+  <label>参考答案<textarea name="standard_answer" maxlength="10000" rows="2">{{ fields.get('standard_answer') or '' }}</textarea></label>
+  <label>解析<textarea name="explanation" maxlength="10000" rows="2">{{ fields.get('explanation') or '' }}</textarea></label>
+  <button type="submit">{{ '确认入库' if pid else '添加题目' }}</button>
+</form>
+{% endmacro %}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>下一题 · 高一数学随堂练习</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#172f2b;font:16px/1.65 "Microsoft YaHei",system-ui,sans-serif}
+header,nav,.row,footer,.brand{display:flex;align-items:center;gap:12px}header,footer,.row{justify-content:space-between}
+header,main,footer{max-width:1030px;margin:auto;padding:22px 24px}header{border-bottom:1px solid #daded7}
+.brand{font-size:23px;font-weight:900;letter-spacing:1px}.logo{width:36px;height:36px;background:#115646;border-radius:12px;display:grid;place-items:center}
+nav{background:#e5ebe5;padding:4px;border-radius:13px;gap:2px}
+button{font:inherit;font-weight:600;color:inherit;background:white;border:1px solid #d7e0db;cursor:pointer;border-radius:12px;padding:12px 18px;transition:background .15s}
+button:hover{background:#edfaee;border-color:#659783}button:focus-visible{outline:3px solid #d08530;outline-offset:3px}
+nav button,.link{font-size:14px;border:none;background:transparent;padding:8px 16px;color:#587069}nav button[aria-pressed=true]{background:white;color:#174838;box-shadow:0 2px 4px #273a2912}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 284px;gap:24px;align-items:start}
+.card,aside{padding:clamp(22px,3vw,38px);border-radius:24px}.card{background:white;border:1px solid #dee4df;box-shadow:0 8px 28px #14392707}
+aside{background:#163f37;color:white;padding:26px}aside p{font-size:14px;color:#cee1d9;margin:8px 0 0}
+small,footer,.sub{font-size:14px;color:#60726d}.eyebrow{color:#18745d;font-size:14px;font-weight:bold;letter-spacing:1px}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.5px;margin:4px 0 17px;line-height:1.4}h2{font-size:21px;margin:0 0 10px}
+.math{font:italic 30px Georgia,serif;text-align:center;padding:26px;background:#f4f7f4;border-radius:14px;margin:18px 0}
+.rad{border-top:1.5px solid;padding:0 4px}.primary{background:#12634f;color:#fff;border:none;min-height:51px;width:100%;margin-top:14px}
+.primary:hover{background:#0a4b3c}.step{display:flex;align-items:center;gap:10px;font-size:14px;padding:9px 0;color:#bfcec7}
+.num{border-radius:50%;width:26px;height:26px;text-align:center;background:#32574e;line-height:26px;font-size:13px}
+.now{color:white;font-weight:bold}.now .num{background:#dbef93;color:#163f37}.rule{border-top:1px solid #ffffff35;padding-top:18px;margin-top:18px}
+.choice{display:flex;align-items:center;gap:15px;width:100%;text-align:left;margin:10px 0}.choice b{font:600 14px Arial;color:#197861;background:#eaf4ee;padding:7px 10px;border-radius:9px}
+.notice{background:#fef4d9;color:#674723;border-radius:12px;padding:14px 16px;margin:14px 0;font-size:15px}
+.ok{background:#eaf7ec;color:#11634c}.bars{margin:20px 0}.track{height:10px;background:#edf0ec;border-radius:10px;margin:7px 0 19px}
+.track div{height:100%;background:#339479;border-radius:10px}.pill{background:#e7efe4;color:#1d6047;font-size:13px;padding:5px 10px;border-radius:8px}
+footer{font-size:12px;padding-top:2px}.tick{font-size:28px;color:#19714e}.strong{font-weight:bold;color:#dcf095}
+@media(max-width:740px){.layout{grid-template-columns:1fr;gap:14px}main,header,footer{padding:16px}aside{padding:19px 24px}.steps{display:flex;flex-wrap:wrap;gap:12px}.step{font-size:13px;gap:5px}.rule{margin-top:9px;padding-top:12px}nav button{padding:7px 10px}.math{font-size:26px}.card{padding:20px}footer{flex-wrap:wrap}.brand{gap:7px;font-size:20px}}
+</style>
+<header><div class="brand"><span class="logo"><svg width="25" height="25" viewBox="0 0 28 28" fill="none" stroke="#dbef93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l6 6L21 7M13 7h8v8"/></svg></span>下一题</div>
+<nav><button id="student" onclick="view(false)">学生练习</button><button id="teacher" onclick="view(true)">教师讲评</button></nav></header>
+<main id="main" aria-live="polite"></main>
+<footer><span>离线交互原型 · 反馈为预设示例，班级数据为模拟，刷新即重置</span><button class="link" onclick="reset()">↻ 重新演示</button></footer>
+<script>
+const main=document.getElementById('main');
+let stage,missed,second,first,reason,passed,teacherView;
+function reset(){stage=0;missed=false;second=false;first=null;reason=null;passed=false;view(false)}
+function view(t){teacherView=t;for(const id of ['student','teacher'])document.getElementById(id).setAttribute('aria-pressed',String(t===(id==='teacher')));draw()}
+const action=(label,code)=>`<button class="primary" onclick="${code}">${label}</button>`;
+const opts=(labels,fn)=>labels.map((text,i)=>`<button class="choice" onclick="${fn}(${i})"><b>${'ABCD'[i]}</b>${text}</button>`).join('');
+const formula=x=>`<div class="math">f(x) = √<span class="rad">${x}</span></div>`;
+function next(n){stage=n;draw()}
+function key(i){if(i===0) next(2);else {missed=true;next(1)}}
+function choose(i){if(first===null)first=i;reason=i;next(4)}
+function why(i){
+ const good=reason===1&&i===0;
+ if(!second&&reason===1&&!good)first=3;
+ if(good){passed=true;next(6)}
+ else if(second)next(6);
+ else next(5)
+}
+function studentPage(){
+ const n=second?7:5;
+ const head=formula(`${n} − x`);
+ const labels=['回看例题','补关键步','独立试题','本次结果'];
+ const cur=stage===0?0:stage<3?1:stage===6?3:2;
+ let body='';
+ if(stage===0)body=`<h2>求下列函数的定义域</h2>${formula('x − 1')}<p><b>解析</b>　实数范围内，根号下的数不能小于 0。</p><p>所以 x − 1 ≥ 0，解得 x ≥ 1，定义域为 [1, +∞)。</p>${action('看懂了，合上解析试一试 →','next(1)')}`;
+ if(stage===1)body=`<h2>不看解析，补回关键的一步</h2>${formula('x − 1')}<p>根号下的式子需要满足什么条件？</p>${missed?'<div class="notice"><b>只提示一步</b>　把 x = 1 代进去，√0 等于 0，它有意义。那等号要不要保留？负数在实数范围内能开平方吗？</div>':''}${opts(['x − 1 ≥ 0','x − 1 > 0','x − 1 ≠ 0'],'key')}`;
+ if(stage===2)body=`<h2>这一步，你补对了。</h2><div class="notice ok">x − 1 ≥ 0。根号下允许等于零，所以边界 x = 1 要保留。</div><p>下一题会合上提示。先交答案，再说理由。</p>${action('换道题，自己试 →','next(3)')}`;
+ if(stage===3)body=`<h2>${second?'再试一题':'换个写法'}，定义域是什么？</h2>${head}${opts([`[${n}, +∞)`,`(−∞, ${n}]`,`(−∞, ${n})`],'choose')}<small>本题独立作答 · 选定后进入理由选择</small>`;
+ if(stage===4)body=`<h2>你是怎么判断的？</h2>${head}<p>你提交的区间：${[`[${n}, +∞)`,`(−∞, ${n}]`,`(−∞, ${n})`][reason]}</p>${opts([`${n} − x ≥ 0，所以 x ≤ ${n}`,`${n} − x ≥ 0，所以 x ≥ ${n}`,`${n} − x > 0，因为根号下不能为零`],'why')}`;
+ if(stage===5)body=`<h2>回到刚才卡住的那一步</h2>${head}<div class="notice">${['试着代入 x = 6，根号下会变成 −1。你选的区间把 6 包含进来了吗？','区间选对了，理由还要核对。试着分别代入 x = 5 和 x = 6。','把 x = 5 代进去，√0 是有意义的。区间包含 5 吗？'][reason]}</div><p>5 − x ≥ 0，移项得 5 ≥ x，即 x ≤ 5。</p><p class="sub">本次已看过提示，换一道新题再独立试。首答记录会保留。</p>${action('换题再试 →','second=true;next(3)')}`;
+ if(stage===6)body=`<h2>${passed?'答案和理由都对了。':'这一步留给老师一起看。'}</h2><p>${n} − x ≥ 0，所以 x ≤ ${n}。定义域是 (−∞, ${n}]。</p><div class="notice ${passed?'ok':''}">${passed?(second?'纠错后独立完成了新题。':'首次独立完成了新题。')+'本组可以提前结束，免做 2 道重复练习。':'已尝试两次，先停在这里。建议和老师一起核对等号和不等号方向。'}</div><p class="sub">明天再用一道新题，看看还记不记得。</p>${action('查看教师讲评示例 →','view(true)')}`;
+ return `<div class="eyebrow">高一数学　/　函数的定义域</div><h1>看懂这一题，自己做对下一题。</h1><div class="layout"><article class="card">${body}</article><aside><h2>本组练习</h2><div class="steps">${labels.map((l,i)=>`<div class="step ${i===cur?'now':''}"><span class="num">${i<cur?'✓':i+1}</span>${l}</div>`).join('')}</div><div class="rule"><span class="strong">会了，就少做</span><p>独立答对新题，理由也正确，老师就免去本组 2 道重复练习。学习时可以放心求助。</p></div></aside></div>`
+}
+function teacherPage(){
+ const done=first!==null&&(second||stage>=5);
+ const rows=['独立首答与理由都对','不等号方向反了','漏掉等号','区间正确，理由待核对'];
+ const counts=[16,8,3,2];const idx=[1,0,2,3][first];if(done)counts[idx]++;
+ const total=done?30:29;
+ return `<div class="eyebrow">教师讲评　/　高一数学 · 模拟班级</div><h1>下一分钟，重点讲哪一步？</h1><div class="layout"><article class="card"><div class="row"><h2>新题独立首答</h2><span class="pill">${total} 份 · 示例</span></div><div class="bars">${rows.map((l,i)=>`<div class="row"><span>${l}</span><b>${counts[i]} 人</b></div><div class="track"><div style="width:${100*counts[i]/total}%"></div></div>`).join('')}</div><p class="sub">29 份模拟记录${done?'＋本次作答 1 份':'，本次演示尚未完成首答'}。纠错重试不覆盖首答。</p><div class="notice ok"><b>本次演示学生</b><br>${done?rows[idx]:'等待作答'}${stage===6?(passed?second?' → 纠错后独立通过':' → 免做 2 题':' → 需要老师帮助'):''}</div></article><aside><div class="strong">建议讲评 · 1 分钟</div><h2>先让大家代入 6</h2><p>如果 x ≥ 5，那么 6 应该也能代入。可 √(5 − 6) 在实数范围内有意义吗？</p><div class="rule"><b>再看不等号</b><p>5 − x ≥ 0，直接移项得到 5 ≥ x。请学生把 x 写到左边，读一遍不等式。</p></div><div class="rule"><b>明日回看</b><p>把根号里的式子换成 8 − 2x，请学生独立写出区间。</p></div>${action('返回学生练习','view(false)')}</aside></div>`
+}
+function draw(){main.innerHTML=teacherView?teacherPage():studentPage();window.scrollTo(0,0)}
+reset()
+</script>
+</html>

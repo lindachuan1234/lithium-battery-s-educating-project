@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}作答情况{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ a.title }}</h2>
+  <p class="muted">{{ a.cname }} · {{ a.grade_semester }} · 共 {{ qs|length }} 题 · 截止 {{ a.due_at or '未设置' }}</p>
+  <h3>学生作答情况</h3>
+  {% if students %}
+  <table>
+    <tr><th>学生</th><th>已答题目</th><th>已批改</th><th>操作</th></tr>
+    {% for s in students %}
+    <tr>
+      <td>{{ s.name }}</td>
+      <td>{{ s.done }}/{{ qs|length }}</td>
+      <td>{{ s.graded }}/{{ qs|length }}</td>
+      <td><a href="{{ url_for('teacher_grade', aid=a.id, sid=s.id) }}">批改 / 查看</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">该班还没有学生。</p>{% endif %}
+  <p><a href="{{ url_for('teacher_grading') }}">← 返回批改列表</a></p>
+</div>
+{% endblock %}

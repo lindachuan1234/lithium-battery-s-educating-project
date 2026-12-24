@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}批改作业{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>{{ a.title }} · {{ student.name }}</h2>
+  <p class="muted">{{ a.cname }} · {{ a.grade_semester }}</p>
+  <form method="post" action="{{ url_for('teacher_trigger_ocr', aid=a.id, sid=student.id) }}" class="between">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="secondary">识别图片文字</button>
+  </form>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    {% for q in questions %}
+    <div class="qbox">
+      <div class="stem">{{ loop.index }}. {{ q.content }}
+        <span class="badge gray">{{ question_types.get(q.type,'其他') }}</span>
+        {% if q.correct_option %}<span class="badge blue">正确答案：{{ q.correct_option }}</span>{% endif %}
+      </div>
+      {% if q.standard_answer %}<p class="muted">参考答案：{{ q.standard_answer }}</p>{% endif %}
+      {% if q.type == 'choice' %}
+        <div>学生作答：{% if q.sub %}{{ q.sub.text_answer or '（未作答）' }}{% else %}（未作答）{% endif %}</div>
+      {% else %}
+        <div>学生作答：{% if q.sub and q.sub.text_answer %}<div class="msg-body">{{ q.sub.text_answer }}</div>{% else %}（未作答）{% endif %}</div>
+        {% if q.sub and q.sub.photo_path %}
+          {% for fn in q.sub.photo_path|photos %}
+          <img class="photo-thumb" src="{{ url_for('media', filename=fn) }}" alt="作答照片">
+          {% endfor %}
+        {% endif %}
+        {% if q.sub and q.sub.ocr_status=='analyzing' %}<p class="loading" data-processing> 正在识别…</p>
+        {% elif q.sub and q.sub.ocr_status=='error' %}<p class="alert">本次识别失败，请重试。</p>{% endif %}
+        {% if q.sub and q.sub.ocr_text %}
+          <p class="muted"><strong>识别文字：</strong></p>
+          <div class="msg-body">{{ q.sub.ocr_text }}</div>
+        {% endif %}
+      {% endif %}
+      {% if q.sub and (q.sub.text_answer or q.sub.photo_path) %}
+      <div class="row assessment">
+        <span>批改：</span>
+        <label><input type="radio" name="correct_{{ q.id }}" value="1" {% if q.sub and q.sub.correct == 1 %}checked{% endif %}> 对</label>
+        <label><input type="radio" name="correct_{{ q.id }}" value="0" {% if q.sub and q.sub.correct == 0 %}checked{% endif %}> 错</label>
+        <label><input type="radio" name="correct_{{ q.id }}" value="" {% if not q.sub or q.sub.correct is none %}checked{% endif %}> 未批</label>
+        <label>得分 <input type="number" name="score_{{ q.id }}" step="0.5" min="0" value="{{ q.sub.score if q.sub and q.sub.score is not none else '' }}"></label>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit">保存批改</button>
+    <a class="button secondary" href="{{ url_for('teacher_homework_detail', aid=a.id) }}">返回</a>
+  </form>
+</div>
+{% endblock %}

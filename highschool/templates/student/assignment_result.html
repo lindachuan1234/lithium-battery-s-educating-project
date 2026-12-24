@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}作业结果{% endblock %}
+{% block content %}
+{% set overdue = a.due_at|is_overdue %}
+<div class="card">
+  <h2>{{ a.title }} · 作答结果</h2>
+  <p class="muted">{{ a.cname }} · {{ a.grade_semester }} · 截止 {{ (a.due_at or '未设置')|replace('T',' ') }}</p>
+  {% if overdue %}<div class="alert">该作业已过截止时间，以下为已提交的作答结果。</div>{% endif %}
+  {% for q in questions %}
+  <div class="qbox">
+    <div class="stem">{{ loop.index }}. {{ q.content }}</div>
+    {% if q.type == 'choice' %}
+      {% for opt in q.options %}
+      <div class="opt">{{ opt }}{% if q.sub and q.sub.text_answer == opt[0] %} ← 你的答案{% endif %}</div>
+      {% endfor %}
+    {% elif q.type == 'fill' %}
+      <div>你的答案：{{ q.sub.text_answer if q.sub and q.sub.text_answer else '（未作答）' }}</div>
+    {% else %}
+      <div>你的作答：{{ q.sub.text_answer if q.sub and q.sub.text_answer else '（未作答）' }}</div>
+      {% if q.sub and q.sub.photo_path %}
+        {% for fn in q.sub.photo_path|photos %}
+        <img class="photo-thumb" src="{{ url_for('media', filename=fn) }}" alt="作答照片">
+        {% endfor %}
+      {% endif %}
+    {% endif %}
+    <div class="assessment">
+      {% if q.sub %}
+        {% if q.sub.correct == 1 %}<span class="badge green">正确 ✓</span>
+        {% elif q.sub.correct == 0 %}<span class="badge red">错误 ✗</span>
+        {% else %}<span class="badge gray">待老师批改</span>{% endif %}
+        {% if q.sub.score is not none %}<span class="badge blue">得分 {{ q.sub.score }}</span>{% endif %}
+      {% else %}<span class="badge gray">未作答</span>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  {% if scored_count %}
+  <p><strong>得分合计：{{ total_score }}</strong>（已批改 {{ scored_count }} 题）</p>
+  {% endif %}
+  <div class="between"><a href="{{ url_for('student_assignments') }}">← 返回作业列表</a>
+    {% if not overdue %}<a class="button secondary" href="{{ url_for('student_do_assignment',aid=a.id) }}">继续作答</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

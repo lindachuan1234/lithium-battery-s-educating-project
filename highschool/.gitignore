@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/app.db
+data/secret_key
+uploads/
+.venv/
+venv/

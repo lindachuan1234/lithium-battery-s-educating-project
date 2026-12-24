@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}我的班级{% endblock %}
+{% block content %}
+<h2>我的班级</h2>
+<div class="two-col">
+  <section class="card">
+    <h3>加入班级</h3>
+    {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+    <p class="muted">输入老师提供的班级邀请码，加入一个新的班级。</p>
+    <form method="post">
+      {{ csrf() }}
+      <label>班级邀请码<input type="text" name="invite_code" maxlength="8" placeholder="8 位邀请码" required></label>
+      <button type="submit">加入</button>
+    </form>
+  </section>
+  <div>
+    {% for cls in classes %}
+    <section class="card">
+      <div class="between">
+        <h3>{{ cls.name }} <span class="badge blue">{{ cls.grade_semester }}</span></h3>
+        <p class="muted">{{ cls.teacher }}老师</p>
+      </div>
+      <h4>同学名单 · {{ cls.classmates|length }} 人</h4>
+      {% if cls.classmates %}
+      <ul class="classmates">
+        {% for name in cls.classmates %}<li>{{ name }}</li>{% endfor %}
+      </ul>
+      {% else %}<p class="muted">班里暂时还没有其他同学。</p>{% endif %}
+    </section>
+    {% else %}<div class="card"><p class="muted">还没有加入班级。</p></div>{% endfor %}
+  </div>
+</div>
+{% endblock %}
